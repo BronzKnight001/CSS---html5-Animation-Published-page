@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rabbit Sprite — CSS Animation Techniques</title>
+
+<style>
+/* =========================
+   Configurable variables
+   ========================= */
+:root{
+  --accent: #ffd27f;
+  --bg-top: #071b12;
+  --bg-bottom: #0b3d2e;
+  --muted: rgba(255,255,255,0.06);
+  --panel: rgba(255,255,255,0.02);
+
+  /* Sprite settings: adjust to match your rabbit_sprite.png */
+  --frames: 8;           /* number of frames in the horizontal strip */
+  --frame-w: 64px;       /* width of one frame in px */
+  --frame-h: 64px;       /* height of one frame in px */
+  --scale: 3;            /* visual scale factor */
+  --sprite-duration: 0.9s;
+}
+
+/* =========================
+   Reset & base layout
+   ========================= */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: linear-gradient(180deg,var(--bg-top) 0%, var(--bg-bottom) 100%);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.35;
+}
+
+/* =========================
+   Page container & header
+   ========================= */
+.container{
+  width:min(1100px,96%);
+  display:grid;
+  grid-template-columns: 260px 1fr;
+  gap:20px;
+  align-items:start;
+}
+
+/* Header / Title */
+.site-header{
+  grid-column: 1 / -1;
+  text-align:center;
+  margin-bottom:6px;
+}
+.title{
+  color:var(--accent);
+  font-size:clamp(18px,3.6vw,28px);
+  font-weight:700;
+  letter-spacing:0.4px;
+  text-shadow:0 6px 18px rgba(0,0,0,0.6);
+}
+
+/* =========================
+   Navigation bar effect
+   (Section 1: underline animation)
+   ========================= */
+.nav{
+  grid-column: 1 / -1;
+  display:flex;
+  justify-content:center;
+  gap:18px;
+  margin:12px 0 18px;
+}
+.nav a{
+  position:relative;
+  color:var(--accent);
+  text-decoration:none;
+  padding:6px 4px;
+  font-weight:600;
+  transition: color .12s ease;
+}
+.nav a::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-4px;
+  height:3px;
+  width:0%;
+  background: linear-gradient(90deg,var(--accent), #fff6b8);
+  border-radius:3px;
+  transition: width .28s cubic-bezier(.2,.9,.2,1);
+}
+.nav a:hover::after,
+.nav a:focus::after{
+  width:100%;
+}
+.nav a:focus{
+  outline: 3px solid rgba(255,210,127,0.12);
+  outline-offset:6px;
+}
+
+/* =========================
+   Left column: controls
+   ========================= */
+.controls{
+  background: var(--panel);
+  border-radius:12px;
+  padding:14px;
+  border:1px solid var(--muted);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+/* Section label */
+.controls h2{
+  margin:0;
+  color:var(--accent);
+  font-size:16px;
+  letter-spacing:0.6px;
+}
+
+/* Button group container */
+.btn-group{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+/* Shared button base */
+.btn {
+  --btn-bg: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.03));
+  --btn-accent: var(--accent);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:8px 14px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.06);
+  background: var(--btn-bg);
+  color: var(--btn-accent);
+  font-weight:700;
+  cursor:pointer;
+  user-select:none;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  transition: transform .14s cubic-bezier(.2,.9,.2,1), box-shadow .14s ease, background-color .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Keyboard focus */
+.btn:focus {
+  outline: 3px solid rgba(255,210,127,0.12);
+  outline-offset: 2px;
+  box-shadow: 0 12px 30px rgba(255,210,127,0.06);
+}
+
+/* -------------------------
+   1) Grow on hover (scale)
+   ------------------------- */
+.btn-grow:hover,
+.btn-grow:focus {
+  transform: scale(1.08) translateZ(0);
+  box-shadow: 0 18px 36px rgba(0,0,0,0.55), 0 0 18px rgba(255,210,127,0.06);
+}
+.btn-grow:active {
+  transform: scale(1.02);
+}
+
+/* -------------------------
+   2) Looping glow / pulse
+   ------------------------- */
+.btn-pulse {
+  position:relative;
+  transform: translateZ(0);
+}
+.btn-pulse::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  box-shadow: 0 0 0 rgba(255,210,127,0);
+  transition: box-shadow .2s ease;
+}
+@keyframes pulse-glow {
+  0%   { box-shadow: 0 0 0 0 rgba(255,210,127,0.08); transform: scale(1); }
+  50%  { box-shadow: 0 0 28px 6px rgba(255,210,127,0.12); transform: scale(1.03); }
+  100% { box-shadow: 0 0 0 0 rgba(255,210,127,0.08); transform: scale(1); }
+}
+.btn-pulse {
+  animation: pulse-glow 1.8s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+.btn-pulse:hover,
+.btn-pulse:focus { animation-play-state: paused; }
+
+/* -------------------------
+   3) Press / 3D press effect
+   ------------------------- */
+.btn-press {
+  transform-origin: center;
+  transition: transform .12s cubic-bezier(.2,.9,.2,1), box-shadow .12s ease;
+}
+.btn-press:hover,
+.btn-press:focus {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 18px 36px rgba(0,0,0,0.55);
+}
+.btn-press:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: inset 0 6px 14px rgba(0,0,0,0.35);
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn-pulse { transition: none !important; animation: none !important; transform: none !important; }
+}
+
+/* =========================
+   Right column: content area
+   ========================= */
+.content{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+  border-radius:12px;
+  padding:18px;
+  border:1px solid var(--muted);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+  min-height:360px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+/* Slide-in box (Section 3) */
+.slide-in{
+  background: rgba(255,255,255,0.03);
+  padding:12px 14px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.03);
+  transform: translateX(-18px);
+  opacity:0;
+  animation: slideIn 700ms cubic-bezier(.2,.9,.2,1) forwards;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+@keyframes slideIn{
+  to { transform: translateX(0); opacity:1; }
+}
+
+/* =========================
+   Sprite viewport (Section 4)
+   CSS-only sprite animation
+   ========================= */
+.sprite-wrap{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+}
+
+/* viewport */
+.sprite{
+  width: calc(var(--frame-w) * var(--scale));
+  height: calc(var(--frame-h) * var(--scale));
+  overflow:hidden;
+  border-radius:8px;
+  background: rgba(0,0,0,0.06);
+  padding:6px;
+  box-shadow: inset 4px 4px 12px rgba(0,0,0,0.45);
+}
+
+/* animated element: assumes horizontal strip of frames */
+.sprite__anim{
+  width:100%;
+  height:100%;
+  background-image: url('rabbit_sprite.png');
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: calc(var(--frames) * 100%) 100%;
+  image-rendering: pixelated;
+  will-change: background-position;
+  border-radius:6px;
+  animation: sprite-play var(--sprite-duration) steps(var(--frames)) infinite;
+}
+
+/* Pause on hover/focus for inspection */
+.sprite__anim:hover,
+.sprite__anim:focus{
+  animation-play-state: paused;
+  outline: 3px solid rgba(255,210,127,0.12);
+}
+
+/* Keyframes: left-to-right sweep */
+@keyframes sprite-play{
+  from { background-position: 0% 0; }
+  to   { background-position: 100% 0; }
+}
+
+/* =========================
+   Responsive tweaks
+   ========================= */
+@media (max-width:900px){
+  .container{ grid-template-columns: 1fr; }
+  .controls{ order:2; width:100%; }
+  .content{ order:1; }
+  .nav{ justify-content:center; flex-wrap:wrap; gap:12px; }
+}
+
+/* Small utility */
+.small{ font-size:13px; color:rgba(255,255,255,0.8); }
+</style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="site-header">
+      <h1 class="title">Luis — Sprite Animation F2025</h1>
+    </header>
+
+    <!-- Navigation (Section 1: underline effect) -->
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#demo">Demo</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <!-- Left column: controls (buttons with effects) -->
+    <aside class="controls" aria-label="Animation controls">
+      <h2>Button Effects</h2>
+
+      <!-- Button effects (Section 2) -->
+      <div class="btn-group" role="group" aria-label="Button effects">
+        <button class="btn btn-grow" type="button">Grow</button>
+        <button class="btn btn-pulse" type="button">Pulse</button>
+        <button class="btn btn-press" type="button">Press</button>
+      </div>
+
+      <p class="small">Hover, focus, or press the buttons to see the effects. Reduced motion is respected.</p>
+    </aside>
+
+    <!-- Right column: content area -->
+    <main class="content" role="main">
+      <!-- Slide-in box (Section 3) -->
+      <div class="slide-in" role="region" aria-label="Slide in example">
+        <strong>Slide-in box</strong>
+        <p class="small">This box slides in from the left when the page loads using a CSS keyframe that animates <code>transform</code> and <code>opacity</code>.</p>
+      </div>
+
+      <!-- Sprite animation (Section 4) -->
+      <section class="sprite-wrap" aria-label="Sprite animation demo">
+        <div class="sprite" role="img" aria-label="Animated rabbit sprite">
+          <div class="sprite__anim" tabindex="0"></div>
+        </div>
+
+        <div>
+          <strong>CSS Sprite</strong>
+          <p class="small">This sprite uses a horizontal strip and animates <code>background-position</code> with <code>steps()</code>. Hover or focus to pause.</p>
+        </div>
+      </section>
+    </main>
+
+  </div>
+</body>
+</html>

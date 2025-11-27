@@ -1,0 +1,107 @@
+/* ---------- Sprite-only CSS (drop-in) ---------- */
+/*
+  Configure these variables to match your sprite sheet:
+  --frames : number of frames in the horizontal sprite strip
+  --frame-w : width of a single frame in px
+  --frame-h : height of a single frame in px
+  --scale : visual scale factor for display
+  --duration : time for one full loop (s)
+*/
+:root{
+  --frames: 8;
+  --frame-w: 64px;
+  --frame-h: 64px;
+  --scale: 3;
+  --duration: 0.8s;
+  --accent: #ffd27f;
+  --bg-top: #071b12;
+  --bg-bottom: #0b3d2e;
+}
+
+/* Reset */
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ height:100%; }
+body{
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: linear-gradient(180deg,var(--bg-top) 0%, var(--bg-bottom) 100%);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* Stage */
+.stage{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  align-items:center;
+  width:min(920px,96%);
+}
+
+/* Title */
+h1{
+  color:var(--accent);
+  font-size:clamp(18px,3.6vw,28px);
+  letter-spacing:0.4px;
+}
+
+/* Sprite viewport (visible frame) */
+.sprite{
+  width: calc(var(--frame-w) * var(--scale));
+  height: calc(var(--frame-h) * var(--scale));
+  border-radius:8px;
+  background-color: rgba(255,255,255,0.03);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  overflow:hidden;
+  display:inline-block;
+  padding:6px;
+}
+
+/* Animated element using the sprite sheet as background.
+   Assumes a single horizontal row of frames in rabbit_sprite.png.
+*/
+.sprite__anim{
+  width:100%;
+  height:100%;
+  background-image: url('rabbit_sprite.png');
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  /* Make the background N times wider so each frame occupies 1/N of the element */
+  background-size: calc(var(--frames) * 100%) 100%;
+  /* Step-based animation to jump frame-by-frame */
+  animation: play var(--duration) steps(var(--frames)) infinite;
+  image-rendering: pixelated;
+  will-change: background-position;
+  border-radius:6px;
+}
+
+/* Pause animation on hover or keyboard focus for inspection */
+.sprite__anim:hover,
+.sprite__anim:focus{
+  animation-play-state: paused;
+  outline: 3px solid rgba(255,210,127,0.12);
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce){
+  .sprite__anim{ animation: none; }
+}
+
+/* Keyframes: move background from left to right */
+@keyframes play{
+  from { background-position: 0% 0; }
+  to   { background-position: 100% 0; }
+}
+
+/* Responsive: scale down on small screens */
+@media (max-width:520px){
+  :root{ --scale: 2; }
+}
+
+/* If your sprite sheet uses multiple rows, adapt by setting --cols and --rows
+   and creating a keyframe sequence that steps through each (col,row) pair.
+*/
